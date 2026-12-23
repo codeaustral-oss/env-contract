@@ -126,7 +126,7 @@ function parseType(value: string): EnvType {
 }
 
 function validateValue(rule: EnvRule, value: string): string | undefined {
-  if (rule.type === 'number' && Number.isNaN(Number(value))) return 'expected a number'
+  if (rule.type === 'number' && !isFiniteNumber(value)) return 'expected a number'
   if (rule.type === 'integer' && !/^-?\d+$/.test(value)) return 'expected an integer'
   if (rule.type === 'boolean' && !/^(true|false|1|0|yes|no)$/i.test(value)) return 'expected a boolean'
   if (rule.type === 'url' && !isUrl(value)) return 'expected a valid URL'
@@ -135,6 +135,13 @@ function validateValue(rule: EnvRule, value: string): string | undefined {
     return `expected one of: ${rule.values.join(', ')}`
   }
   return undefined
+}
+
+function isFiniteNumber(value: string): boolean {
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)) {
+    return false
+  }
+  return Number.isFinite(Number(value))
 }
 
 function isUrl(value: string): boolean {
